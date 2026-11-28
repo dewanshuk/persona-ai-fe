@@ -31,7 +31,7 @@ export async function askQuestion(question: string, signal: AbortSignal): Promis
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }), // adjust to the backend's request shape
+    body: JSON.stringify({ question, "top_k": 4 }), // adjust to the backend's request shape
     signal,
   })
   if (!res.ok) throw new Error(`Request failed (${res.status})`)
