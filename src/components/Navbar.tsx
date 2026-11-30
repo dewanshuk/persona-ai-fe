@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { profile } from '../data/portfolio'
 
 type Theme = 'light' | 'dark'
 
@@ -6,6 +8,10 @@ export default function Navbar() {
   const [theme, setTheme] = useState<Theme>(
     () => (document.documentElement.dataset.theme as Theme) || 'light',
   )
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -16,15 +22,51 @@ export default function Navbar() {
     }
   }, [theme])
 
+  useEffect(() => {
+    setOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('mousedown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('mousedown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
   const dark = theme === 'dark'
 
   return (
     <header className="nav glass">
-      <a className="brand" href="/chat" aria-label="Divyanshu's Persona AI home">
-        <span className="brand-mark" aria-hidden="true">D</span>
-        <span className="brand-name">Persona<em> AI</em></span>
-      </a>
+      <Link className="brand" to="/" aria-label={`${profile.name} home`}>
+        {/* <span className="brand-mark" aria-hidden="true">{profile.initials.charAt(0)}</span> */}
+        {window.location.pathname === '/chat' ? <span className="brand-name">Persona<em> AI</em></span> : <span className="brand-name">Portfolio</span>}
+      </Link>
+
+      <nav className="nav-links" aria-label="Primary">
+        <NavLink to="/" end className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Home</NavLink>
+        <NavLink to="/projects" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Projects</NavLink>
+        <NavLink to="/experience" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Experience</NavLink>
+        <NavLink to="/chat" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>Chat</NavLink>
+      </nav>
+
       <div className="nav-right">
+        <a
+          className="nav-link resume-link"
+          href={profile.resumeUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Resume
+        </a>
         <button
           type="button"
           className="theme-toggle"
@@ -41,7 +83,36 @@ export default function Navbar() {
           </span>
           <span className="toggle-thumb" aria-hidden="true" />
         </button>
-        <span className="avatar" role="img" aria-label="Divyanshu profile">DK</span>
+
+        <div className="profile-menu" ref={menuRef}>
+          <button
+            type="button"
+            className="avatar"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-label={`${profile.name} menu`}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {profile.initials}
+          </button>
+          {open && (
+            <div className="profile-dropdown glass" role="menu">
+              <div className="profile-head">
+                <strong>{profile.name}</strong>
+                <span className="muted small">{profile.role}</span>
+              </div>
+              <button type="button" role="menuitem" onClick={() => navigate('/certifications')}>
+                Certifications
+              </button>
+              <button type="button" role="menuitem" onClick={() => navigate('/experience')}>
+                Experience
+              </button>
+              <button type="button" role="menuitem" onClick={() => navigate('/contact')}>
+                Contact
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )
