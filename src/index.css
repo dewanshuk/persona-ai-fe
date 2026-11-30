@@ -206,6 +206,18 @@ button, textarea { font: inherit; color: inherit; }
   position: absolute; top: calc(100% + 10px); right: 0; min-width: 220px; padding: 10px;
   border-radius: 18px; display: flex; flex-direction: column; gap: 2px; z-index: 10;
   animation: rise 0.2s ease both;
+  /* opaque so text stays readable over page content (esp. on mobile) */
+  background-color: #f7f0ea !important;
+  background-image: none;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  opacity: 1;
+}
+:root[data-theme='dark'] .profile-dropdown {
+  background-color: #262626 !important;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
 }
 .profile-head {
   display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 10px;
@@ -216,7 +228,7 @@ button, textarea { font: inherit; color: inherit; }
   text-align: left; padding: 10px 12px; border: 0; background: transparent; border-radius: 12px;
   color: var(--ink); font-size: 14px; cursor: pointer; transition: background 0.15s;
 }
-.profile-dropdown button:hover { background: var(--glass); }
+.profile-dropdown button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
 /* portfolio pages */
 .page { position: relative; z-index: 1; flex: 1; min-height: 0; }

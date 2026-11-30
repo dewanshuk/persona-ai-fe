@@ -96,7 +96,7 @@ export default function Navbar() {
             {profile.initials}
           </button>
           {open && (
-            <div className="profile-dropdown glass" role="menu">
+            <div className="profile-dropdown" role="menu">
               <div className="profile-head">
                 <strong>{profile.name}</strong>
                 <span className="muted small">{profile.role}</span>
